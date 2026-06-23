@@ -3,8 +3,9 @@
 #include <SFML/System/Vector2.hpp>
 #include <vector>
 #include <nlohmann/json.hpp>
-#include <algorithm>
+
 #include "graphics/WindowService.hpp"
+#include "utils/Mathf.hpp
 
 namespace utl {
     struct Entrance {
@@ -28,8 +29,8 @@ namespace utl {
 
     inline sf::Vector2f vector2FromJson(const nlohmann::json& j) {
         const sf::Vector2f clampedVector(
-            std::clamp(j.at("x").get<float>(), 0.f, 1.f),
-            std::clamp(j.at("y").get<float>(), 0.f, 1.f)
+            utl::Mathf::clamp01(j.at("x").get<float>()),
+            utl::Mathf::clamp01(j.at("y").get<float>())
         );
 
         return win::WindowService::normalizedToPixels(clampedVector);

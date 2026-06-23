@@ -1,23 +1,15 @@
 #include "Node.hpp"
 #include "utils/Debug.hpp"
-
-#include <random>
-#include <algorithm>
-#include <random>
+#include "utils/Mathf.hpp"
 
 namespace utl
 {
-    std::random_device NodeRoom::rd;
-    std::mt19937 NodeRoom::gen(NodeRoom::rd());
-
     NodeRoom::NodeRoom(const RoomData &data) : Node<RoomData>(data)
     {
         const unsigned short minConnections = data.next_rooms.min;
         const unsigned short maxConnections = getMaxConnections();
 
-        desiredConnections = std::uniform_int_distribution<unsigned short>(
-            minConnections, maxConnections)
-        (gen);
+        desiredConnections = static_cast<unsigned short>(Mathf::randomInt(minConnections, maxConnections));  
     }
 
     const std::vector<Entrance>& NodeRoom::getFixedEntrances()
@@ -25,7 +17,7 @@ namespace utl
         if(fixedEntrances.empty())
         {
             fixedEntrances = data.next_rooms.entrances;
-            std::shuffle(fixedEntrances.begin(), fixedEntrances.end(), gen);
+            Mathf::shake_array(fixedEntrances);
         }
         return fixedEntrances;
     }

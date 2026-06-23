@@ -18,17 +18,12 @@
 #include <stdexcept>
 #include <memory>
 #include <vector>
-#include <random>
 #include <nlohmann/json.hpp>
-#include <algorithm>
 
 using json = nlohmann::json;
 
 namespace gmpl
 {
-    std::random_device RoomManager::rd;
-    std::mt19937 RoomManager::gen(RoomManager::rd());
-
     RoomManager::RoomManager(eng::GameObject *gameObject, comp::SpriteRenderer *background, eng::GameObject *player,
                              std::filesystem::path roomsDir, unsigned deep)
         : eng::Component(gameObject), background(background), player(player),
@@ -178,7 +173,7 @@ namespace gmpl
     {
         for (unsigned i = 1u; i < deep; i++)
         {
-            const unsigned short index = std::uniform_int_distribution<unsigned short>(0u, roomsFiles.size() - 1)(gen);
+            const int index = utl::Mathf::randomInt(0, static_cast<int>(roomsFiles.size()) - 1);
             roomNodes.emplace_back(readFile(roomsFiles[index]));
 
             if (i == 1u)
@@ -190,7 +185,7 @@ namespace gmpl
             // conexion 1:1 aleatoria con nodo anterior
             std::vector<unsigned> indices(i);
             std::iota(indices.begin(), indices.end(), 0u);
-            std::shuffle(indices.begin(), indices.end(), gen);
+            utl::Mathf::shake_array(indices);
 
             for (unsigned idx : indices)
             {
@@ -211,12 +206,12 @@ namespace gmpl
             return;
         }
 
-        std::vector<ActionRoom *> actions = actionsGenerator->chooseActions(ACTION_ROOMS_COUNT, gen);
+        std::vector<ActionRoom *> actions = actionsGenerator->chooseActions(ACTION_ROOMS_COUNT);
 
         // shuffle de indices para asignar a nodos aleatorios
         std::vector<unsigned> indices(roomNodes.size() - 1);
         std::iota(indices.begin(), indices.end(), 1u);
-        std::shuffle(indices.begin(), indices.end(), gen);
+        utl::Mathf::shake_array(indices);
 
         for (unsigned short i = 0u; i < actions.size(); i++)
         {
@@ -243,7 +238,8 @@ namespace gmpl
 
             if (available.empty())
                 continue;
-            std::shuffle(available.begin(), available.end(), gen);
+            
+            utl::Mathf::shake_array(available);
             for (auto *candidate : available)
             {
                 if (!node.addConnection(candidate))

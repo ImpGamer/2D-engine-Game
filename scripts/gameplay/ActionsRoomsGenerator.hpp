@@ -31,7 +31,7 @@ namespace gmpl
                 actionsRooms.push_back(action);
             }
 
-            std::vector<ActionRoom*> chooseActions(unsigned short count, std::mt19937& seed)
+            std::vector<ActionRoom*> chooseActions(unsigned short count)
             {
                 if(count > actionsRooms.size())
                 {
@@ -42,7 +42,7 @@ namespace gmpl
                 std::vector<ActionRoom*> chosen(count);
                 for(unsigned short i = 0u ; i < count ; i++) 
                 {
-                    unsigned short index = std::uniform_int_distribution<unsigned short>(0u, actionsRooms.size() - 1)(seed);
+                    const int index = utl::Mathf::randomInt(0, static_cast<int>(actionsRooms.size()) - 1);
                     chosen[i] = actionsRooms[index];
                 }
 

@@ -6,7 +6,6 @@
 #include <filesystem>
 #include <vector>
 #include <unordered_map>
-#include <random>
 
 namespace eng { class GameObject; }
 namespace comp { class SpriteRenderer; }
@@ -42,7 +41,5 @@ namespace gmpl {
             std::filesystem::path roomsDir;
             
             std::vector<std::pair<eng::GameObject*, EntranceBehaviour*>> entranceObjects;
-            static std::random_device rd;
-            static std::mt19937 gen;
     };
 }

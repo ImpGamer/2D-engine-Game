@@ -6,7 +6,6 @@
 #include <memory>
 #include <vector>
 #include <string>
-#include <random>
 
 namespace utl
 {
@@ -35,10 +34,10 @@ namespace utl
 
         bool addConnection(Node<T> *connection)
         {
-            if (connection == nullptr || connection == this)
+            if (!connection || connection == this)
             {
                 utl::Debug::warning("[Node::addConnection] REJECTED — {} | reason: {}",
-                                getId(), connection == nullptr ? "null pointer" : "self-connection attempt");
+                                getId(), !connection ? "null pointer" : "self-connection attempt");
                 return false;
             }
             if (isConnectedTo(connection))
@@ -98,8 +97,6 @@ namespace utl
         gmpl::ActionRoom* getActionRoom() { return actionRoom; }
     private:
         unsigned short desiredConnections = 0u;
-        static std::random_device rd;
-        static std::mt19937 gen;
         gmpl::ActionRoom* actionRoom = nullptr;
 
         std::vector<utl::Entrance> fixedEntrances;
