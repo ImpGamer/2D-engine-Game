@@ -5,7 +5,7 @@
 #include <nlohmann/json.hpp>
 
 #include "graphics/WindowService.hpp"
-#include "utils/Mathf.hpp
+#include "utils/Mathf.hpp"
 
 namespace utl {
     struct Entrance {

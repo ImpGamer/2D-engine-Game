@@ -1,6 +1,6 @@
 #include "Node.hpp"
-#include "utils/Debug.hpp"
-#include "utils/Mathf.hpp"
+#include "Debug.hpp"
+#include "Mathf.hpp"
 
 namespace utl
 {
@@ -26,13 +26,13 @@ namespace utl
     {
         if (!canAddConnection())
         {
-            utl::Debug::warning("[NodeRoom::addConnection] REJECTED — {} → {} | reason: caller at capacity (desired: {}, current: {})",
+            Debug::warning("[NodeRoom::addConnection] REJECTED — {} → {} | reason: caller at capacity (desired: {}, current: {})",
                             getId(), connection->getId(), desiredConnections, currentConnections());
             return false;
         }
         if (!connection->canAddConnection())
         {
-            utl::Debug::warning("[NodeRoom::addConnection] REJECTED — {} → {} | reason: target at capacity (desired: {}, current: {})",
+            Debug::warning("[NodeRoom::addConnection] REJECTED — {} → {} | reason: target at capacity (desired: {}, current: {})",
                             getId(), connection->getId(), connection->getDesiredConnections(), connection->currentConnections());
             return false;
         }
@@ -40,10 +40,10 @@ namespace utl
         bool state = Node<RoomData>::addConnection(static_cast<Node<RoomData> *>(connection));
         if (state) 
         {
-            utl::Debug::log("[NodeRoom::addConnection] OK — {} | desired: {} | current: {} | max: {}",
+            Debug::log("[NodeRoom::addConnection] OK — {} | desired: {} | current: {} | max: {}",
                 getId(), desiredConnections, currentConnections(), data.maxConnections());
 
-            utl::Debug::log("[NodeRoom::addConnection] OK — {} | desired: {} | current: {} | max: {}",
+            Debug::log("[NodeRoom::addConnection] OK — {} | desired: {} | current: {} | max: {}",
                 connection->getId(), connection->getDesiredConnections(), connection->currentConnections(), 
                 connection->data.maxConnections());
         }
@@ -61,17 +61,17 @@ namespace utl
         
         if(connection->currentConnections() >= connection->getMaxConnections())
         {
-            utl::Debug::warning("[NodeRoom::tryForceConnection] REJECTED — {} → {} | reason: target at max ({}/{})",
+            Debug::warning("[NodeRoom::tryForceConnection] REJECTED — {} → {} | reason: target at max ({}/{})",
                 getId(), connection->getId(), connection->currentConnections(), connection->getMaxConnections());
             return false;
         }
         bool state = Node<RoomData>::addConnection(static_cast<Node<RoomData> *>(connection));
         if(state) 
         {
-            utl::Debug::log("[NodeRoom::tryForceConnection] OK — {} | desired: {} | current: {} | max: {}",
+            Debug::log("[NodeRoom::tryForceConnection] OK — {} | desired: {} | current: {} | max: {}",
                 getId(), desiredConnections, currentConnections(), data.maxConnections());
 
-            utl::Debug::log("[NodeRoom::tryForceConnection] OK — {} | desired: {} | current: {} | max: {}",
+            Debug::log("[NodeRoom::tryForceConnection] OK — {} | desired: {} | current: {} | max: {}",
                 connection->getId(), connection->getDesiredConnections(), connection->currentConnections(), 
                 connection->data.maxConnections());
         }

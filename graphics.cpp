@@ -7,6 +7,9 @@
 #include <cmath>
 #include <cstdint>
 #include <string>
+#include <unordered_map>
+#include <filesystem>
+#include <vector>
 
 #include "components/Animator.hpp"
 #include "components/SpriteRenderer.hpp"
@@ -15,15 +18,14 @@
 #include "engine/GameObject.hpp"
 #include "graphics/WindowConfig.hpp"
 #include "graphics/WindowManager.hpp"
-#include "gameplay/RoomManager.hpp"
+#include "gameplay/rooms/RoomManager.hpp"
+#include "gameplay/rooms/RoomsConstructor.hpp"
 #include "graphics/SceneManager.hpp"
-#include "components/MouseInteractuable.hpp"
 #include "utils/Debug.hpp"
-#include "gameplay/RoomTransitioner.hpp"
+#include "gameplay/rooms/RoomTransitioner.hpp"
 #include "components/AudioSource.hpp"
-#include "gameplay/ActionsRoomsGenerator.hpp"
-#include "gameplay/PatternKeyAction.hpp"
 #include "graphics/WindowService.hpp"
+#include "gameplay/player/PlayerEntity.hpp"
 
 int main() {
 	const win::Config winConfig{1280U, 720U, "Looping Rooms", 250U};
@@ -36,23 +38,32 @@ int main() {
 
 	//game creation
 	win::Scene* gameScene = windowManager.createScene();
-
-	eng::GameObject* background = gameScene->createGameObject();
-	comp::SpriteRenderer* backgroundRender = background->addComponent<comp::SpriteRenderer>();
+	eng::GameObject* roomsObject = gameScene->createGameObject();
 	eng::GameObject* player = gameScene->createGameObject("Player");
-
-	player->addComponent<comp::SpriteRenderer>("textures/player.png", false);
-
-	eng::GameObject* roomManager = gameScene->createGameObject();
-	roomManager->addComponent<gmpl::RoomManager>(backgroundRender, player, "./rooms", 3U);
-
 	eng::GameObject* blackImage = gameScene->createGameObject();
+	//Player inyections
+	auto* pm = player->addComponent<gmpl::PlayerEntity>();
+	
+	//Transition image inyections
 	comp::ShapeRenderer* shape = blackImage->addComponent<comp::ShapeRenderer>(sf::Color::Black, sf::Vector2f(128.f, 128.f));
-	roomManager->addComponent<gmpl::RoomTransitioner>(blackImage->getComponent<comp::ShapeRenderer>());
-	roomManager->addComponent<comp::AudioSource>("sounds/carpet_footsteps.mp3");
+	//Rooms Inyections
+	roomsObject->addComponent<gmpl::RoomsConstructor>("./rooms");
+	auto* roomsMG = roomsObject->addComponent<gmpl::RoomManager>();
+	auto* transitioner = roomsObject->addComponent<gmpl::RoomTransitioner>(shape);
 
-	gmpl::ActionsRoomsGenerator* actionsGenerator = roomManager->addComponent<gmpl::ActionsRoomsGenerator>();
-	actionsGenerator->registerAction<gmpl::PatternKeyAction>();
+	transitioner->onStartTransition += [pm]() {
+		pm->getGameObject()->setActive(false);
+		pm->move();
+	};
+	roomsMG->onRoomUpdate += [pm](const utl::NodeRoom* room) 
+	{
+		eng::GameObject* plObj = pm->getGameObject();
+		const auto& data = room->getData();
+
+		plObj->setActive(data.hasPlayer);
+		plObj->transform.setPosition(data.playerPosition);
+	};
+
 	windowManager.mainLoop();
 	return 0;
 }

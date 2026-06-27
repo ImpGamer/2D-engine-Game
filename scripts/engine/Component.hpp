@@ -22,6 +22,8 @@ namespace eng {
         GameObject* createGameObject(std::string);
         void destroy(GameObject* target);
         void destroy(Component* target);
+
+        eng::GameObject* getGameObject() const { return gameObject; }
         friend class eng::GameObject;
     };
 }

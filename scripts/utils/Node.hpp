@@ -1,7 +1,7 @@
 #pragma once
 #include "RoomData.hpp"
 #include "utils/Debug.hpp"
-#include "gameplay/ActionRoom.hpp"
+#include "gameplay/rooms/ConsumibleAction.hpp"
 
 #include <memory>
 #include <vector>
@@ -25,12 +25,6 @@ namespace utl
         virtual ~Node() = default;
 
         const T& getData() const { return data; }
-        Node<T> *addConnection(const T &connectionData)
-        {
-            Node<T> *newNode = new Node<T>(connectionData);
-            addConnection(newNode);
-            return newNode;
-        }
 
         bool addConnection(Node<T> *connection)
         {
@@ -92,12 +86,9 @@ namespace utl
         unsigned short getDesiredConnections() { return desiredConnections; }
         unsigned short getMaxConnections() { return data.maxConnections(); }
         const std::vector<Entrance>& getFixedEntrances();
-
-        void setActionRoom(gmpl::ActionRoom* action) { actionRoom = action; }
-        gmpl::ActionRoom* getActionRoom() { return actionRoom; }
+        
     private:
         unsigned short desiredConnections = 0u;
-        gmpl::ActionRoom* actionRoom = nullptr;
 
         std::vector<utl::Entrance> fixedEntrances;
     };

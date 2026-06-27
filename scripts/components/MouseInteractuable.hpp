@@ -4,6 +4,8 @@
 #include <filesystem>
 #include <SFML/Graphics.hpp>
 #include <optional>
+#include <functional>
+
 #include "RendererComponent.hpp"
 
 namespace eng { class GameObject; }
@@ -14,13 +16,13 @@ namespace comp {
             MouseInteractuable(eng::GameObject* gameObject);
 
             void start() override;
-            virtual void onClick() {}
             virtual void onHover();
             virtual void onUnhover();
             static void resetClickConsumption();
 
             void update() override;
-            
+            std::function<void()> onClick;
+
         private :
             bool hasHoverChanged();
 

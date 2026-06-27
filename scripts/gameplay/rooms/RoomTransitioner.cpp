@@ -1,5 +1,4 @@
 #include "RoomTransitioner.hpp"
-#include "RoomManager.hpp"
 
 #include "engine/GameObject.hpp"
 #include "engine/Component.hpp"
@@ -7,10 +6,6 @@
 #include "utils/Debug.hpp"
 #include "utils/Mathf.hpp"
 #include "components/ShapeRenderer.hpp"
-#include "components/AudioSource.hpp"
-
-#include <filesystem>
-#include <SFML/Audio.hpp>
 
 namespace gmpl
 {
@@ -19,11 +14,11 @@ namespace gmpl
 
     void RoomTransitioner::start()
     {
-        roomManager = gameObject->getComponent<RoomManager>();
-        audioSource = gameObject->getComponent<comp::AudioSource>();
-
-        if (!roomManager)
-            utl::Debug::error("No room manager on room transitioner object");
+        if(!image) 
+        {
+            utl::Debug::warning("No shapeRenderer to make transition effect.");
+            return;
+        }
 
         image->setColor(sf::Color::Transparent);
         image->fullSize();
@@ -65,12 +60,12 @@ namespace gmpl
 
                 phase = Phase::TRANSITION;
                 targetTime = transition;
-                audioSource->play();
+                onStartTransition.Invoke();
             }
             break;
             case Phase::TRANSITION:
             {
-                roomManager->updateRoom();
+                onEndTransition.Invoke();
 
                 phase = Phase::FADE_OUT;
                 targetTime = fadeOut;

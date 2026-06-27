@@ -1,20 +1,12 @@
 #pragma once
 #include "engine/Component.hpp"
-
-#include <filesystem>
-#include <SFML/Audio/Sound.hpp>
-#include <SFML/Audio/SoundBuffer.hpp>
+#include "engine/Event.hpp"
 
 namespace eng { class GameObject; }
-namespace comp 
-{
-     class ShapeRenderer;
-     class AudioSource;
-}
+namespace comp { class ShapeRenderer; }
 
 namespace gmpl 
 {
-    class RoomManager;
     class RoomTransitioner : public eng::Component
     {
     public:
@@ -23,6 +15,8 @@ namespace gmpl
          void update() override;
          void start() override;
 
+         eng::Event<> onStartTransition;
+         eng::Event<> onEndTransition;
     private:
         enum class Phase
         {
@@ -32,8 +26,6 @@ namespace gmpl
         };
         
         comp::ShapeRenderer* image = nullptr;
-        RoomManager* roomManager = nullptr;
-        comp::AudioSource* audioSource = nullptr;
 
         float fadeOut = 0.0f;
         float transition = 0.f;

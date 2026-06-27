@@ -40,8 +40,7 @@ namespace comp
         if(hovered && !clickConsumed && eng::Input::getMouseButtonDown(sf::Mouse::Button::Left))
         {
             clickConsumed = true;
-            win::Cursor::set(sf::Cursor::Type::Arrow);
-            onClick();
+            if(onClick) onClick();
         }
         else if(hovered && hasHoverChanged())
         {

@@ -1,6 +1,8 @@
 #pragma once
 #include <functional>
 #include <filesystem>
+#include <optional>
+
 #include "engine/Component.hpp"
 #include "utils/Debug.hpp"
 #include "engine/GameObject.hpp"
@@ -10,22 +12,12 @@ namespace utl { class NodeRoom; }
 
 namespace gmpl
 {
-    struct ContextRoom
-    {
-        std::function<void(const std::filesystem::path& path)> setBackground;
-        eng::GameObject* player;
-        utl::NodeRoom* room;
-
-        std::function<void(unsigned i, bool active)> setEntranceActive;
-        std::function<unsigned()> getEntranceCount;
-    };
-
-    class ActionRoom : public eng::Component
+    class ConsumibleAction : public eng::Component
     {
         public:
-            ActionRoom(eng::GameObject* go) : eng::Component(go) {}
-            virtual ~ActionRoom() = default;
-            void onEnterGuard(const ContextRoom& inCtx)
+            ConsumibleAction(eng::GameObject* go) : eng::Component(go) {}
+            virtual ~ConsumibleAction() = default;
+            void onEnterGuard()
             {
                 if(actionTriggered)
                 {
@@ -33,7 +25,6 @@ namespace gmpl
                     return;
                 }
                 
-                ctx = inCtx;
                 gameObject->setActive(true);
                 actionTriggered = true;
                 onEnter();
@@ -41,7 +32,7 @@ namespace gmpl
 
             void update() override
             {
-                if(!ctx.has_value()) return;
+                if(!actionTriggered) return;
                 onAction();
             }
             void onExitGuard() 
@@ -55,15 +46,15 @@ namespace gmpl
                 gameObject->setActive(false);
                 onExit();
             }
-            bool isActionDone() { return this->actionTriggered; }
+            
+            bool isActionDone() { return actionTriggered; }
             virtual bool modifyScene() = 0;
             
             protected:
-            virtual void onExit() {}
-            virtual void onEnter() {}
-            virtual void onAction() {}
+                virtual void onExit() {}
+                virtual void onEnter() {}
+                virtual void onAction() {}
 
-            std::optional<ContextRoom> ctx = std::nullopt;
-            bool actionTriggered = false;
+                bool actionTriggered = false;
     };
 }

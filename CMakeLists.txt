@@ -9,17 +9,18 @@ add_executable(Graphics
     scripts/components/SpriteRenderer.cpp
     scripts/graphics/WindowManager.cpp
     scripts/components/Animator.cpp
-    scripts/gameplay/RoomManager.cpp
+    scripts/gameplay/rooms/RoomManager.cpp
     scripts/utils/Node.cpp
     scripts/graphics/SceneManager.cpp
     scripts/components/MouseInteractuable.cpp
     scripts/engine/Input.cpp
     scripts/graphics/Cursor.cpp
-    scripts/gameplay/EntranceBehaviour.cpp
-    scripts/gameplay/RoomTransitioner.cpp
+    scripts/gameplay/rooms/RoomTransitioner.cpp
     scripts/components/AudioSource.cpp
-    scripts/gameplay/PatternKeyAction.cpp
     scripts/components/ShapeRenderer.cpp
+    scripts/gameplay/EntityManager.cpp
+    scripts/gameplay/player/PlayerEntity.cpp
+    scripts/gameplay/rooms/RoomsConstructor.cpp
 )
 
 target_include_directories(Graphics PRIVATE ${CMAKE_SOURCE_DIR}/scripts)
