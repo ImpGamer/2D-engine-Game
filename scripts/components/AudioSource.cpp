@@ -10,114 +10,146 @@
 #include <SFML/Audio.hpp>
 namespace comp 
 {
-    AudioSource::AudioSource(eng::GameObject* gameObject, const std::filesystem::path& soundFile, bool loop, float volume)
-    : eng::Component(gameObject) 
+    AudioSource::AudioSource(eng::GameObject* gameObject)
+    : eng::Component(gameObject) {}
+
+    void AudioSource::start()
     {
-        loadAudio(soundFile);
-        setLoop(loop);
-        setVolume(volume);
+        if(settings.playOnStart)
+            play();
     }
 
-    bool AudioSource::shouldStream(const std::filesystem::path& soundFile) 
+    std::optional<std::variant<sf::SoundBuffer, std::unique_ptr<sf::Music>>> AudioSource::loadAudio(const std::filesystem::path& path) 
     {
-        std::error_code ec;
-        auto fileSize = std::filesystem::file_size(soundFile, ec);
-        if(ec) 
+        if(!std::filesystem::exists(path))
         {
-            return false;
+            utl::Debug::warning("Path {} does not exist to load.", path.string());
+            return std::nullopt;
         }
-        return fileSize > STREAM_THRESHOLD_BYTES;
-    }
 
-    void AudioSource::loadAudio(const std::filesystem::path& soundFile) 
-    {
-        m_audio = std::monostate{};
-        m_soundBuffer.reset();
+        std::error_code ec;
+        auto fileSize = std::filesystem::file_size(path, ec);
+        if(ec)
+        {
+            utl::Debug::error("Cannot read {} path.", path.string());
+            return std::nullopt;
+        }
 
-        if(shouldStream(soundFile)) 
+        constexpr std::uintmax_t STREAM_THRESHOLD_BYTES = 1 * 1024 * 1024;
+        if(fileSize > STREAM_THRESHOLD_BYTES)
         {
             auto music = std::make_unique<sf::Music>();
-            if(!music->openFromFile(soundFile.string())) 
+            if(!music->openFromFile(path)) 
             {
-                utl::Debug::error("[Engine::AudioSource] Failed to load music " + soundFile.string());
-                return;
+                utl::Debug::error("Cannot open music stream {}.", path.string());
+                return std::nullopt;
             }
 
-            m_audio = std::move(music);
-        } else 
-        {
-            m_soundBuffer = std::make_unique<sf::SoundBuffer>();
-            if(!m_soundBuffer->loadFromFile(soundFile.string()))
-            {
-                utl::Debug::error("[Engine::AudioSource] failed to load sound "+ soundFile.string());
-                m_soundBuffer.reset();
-                return;
-            }
-
-            auto sound = std::make_unique<sf::Sound>(*m_soundBuffer);
-            m_audio = std::move(sound);
+            return music;
         }
+
+        sf::SoundBuffer buffer;
+        if(!buffer.loadFromFile(path)) 
+        {
+            utl::Debug::error("Cannot load sound buffer {}.", path.string());
+            return std::nullopt;
+        }
+
+        return buffer;
     }
+
+    void AudioSource::setSound(sf::SoundBuffer* data) { m_audio = data; }
+    void AudioSource::setSound(sf::Music* data) { m_audio = data; }
 
     void AudioSource::play()
     {
-        if(!hasAudio())
+        if(!hasSound())
+        {
+            utl::Debug::warning("{} has no audio to play.", gameObject->getName());
             return;
-
-        if(isStreaming()) 
-        {
-            std::get<MusicHandle>(m_audio)->play();
-        } else 
-        {
-            std::get<SoundHandle>(m_audio)->play();
         }
-    }
 
-    void AudioSource::stop() 
-    {
-        if(!hasAudio())
-            return;
-
-        if(isStreaming())
-            std::get<MusicHandle>(m_audio)->stop();
-        else
-            std::get<SoundHandle>(m_audio)->stop();
-    }
-    void AudioSource::setLoop(bool loop) 
-    {
-        if(!hasAudio())
-            return;
-
-        if(isStreaming())
-            std::get<MusicHandle>(m_audio)->setLooping(loop);
-        else
-            std::get<SoundHandle>(m_audio)->setLooping(loop);
-    }
-    void AudioSource::setVolume(float volume) 
-    {
-        if(!hasAudio())
-            return;
-
-        if(isStreaming())
-            std::get<MusicHandle>(m_audio)->setVolume(volume);
-        else
-            std::get<SoundHandle>(m_audio)->setVolume(volume);
-    }
-    bool AudioSource::isPlaying() const 
-    {
-        if(!hasAudio())
-            return false;
-
-        if(isStreaming()) 
+        std::visit([&](auto& arg)
         {
-            return std::get<MusicHandle>(m_audio)->getStatus() == sf::SoundSource::Status::Playing;
-        } else
-            return std::get<SoundHandle>(m_audio)->getStatus() == sf::SoundSource::Status::Playing;
+            using T = std::decay_t<decltype(arg)>;
+            if constexpr (std::is_same_v<T, sf::SoundBuffer*>)
+            {
+                if(!bufferSound.has_value())
+                    bufferSound.emplace(*arg);
+                
+                auto status = bufferSound->getStatus();
+                if(status == sf::SoundSource::Status::Playing) 
+                {
+                    utl::Debug::warning("{} already playing.", gameObject->getName());
+                    return;
+                }
+
+                if(status == sf::SoundSource::Status::Paused)
+                {
+                    bufferSound->play();
+                    return;
+                }
+                
+                bufferSound->setBuffer(*arg);
+                bufferSound->setVolume(settings.getVolume());
+                bufferSound->setLooping(settings.loop);
+                bufferSound->play();
+            } else if constexpr (std::is_same_v<T, sf::Music*>)
+            {
+                auto status = arg->getStatus();
+                if(status == sf::SoundSource::Status::Playing)
+                {
+                    utl::Debug::warning("{} audio already playing.", gameObject->getName());
+                    return;
+                }
+                if(status == sf::SoundSource::Status::Paused) 
+                {
+                    arg->play();
+                    return;
+                }
+                
+                arg->setVolume(settings.getVolume());
+                arg->setLooping(settings.loop);
+                arg->play();
+            }
+        }, m_audio);
     }
 
-    void AudioSource::setSound(const std::filesystem::path& soundFile) 
+    void AudioSource::stop()
     {
-        stop();
-        loadAudio(soundFile);
+        if(!hasSound())
+            return;
+        
+        std::visit([&](auto& arg) 
+        {
+            using T  =std::decay_t<decltype(arg)>;
+            if constexpr (std::is_same_v<T, sf::SoundBuffer*>) 
+            {
+                if(bufferSound.has_value())
+                    bufferSound->stop();
+            } else if constexpr (std::is_same_v<T, sf::Music*>)
+            {
+                arg->stop();
+            }
+        }, m_audio);
+    }
+
+    void AudioSource::pause() 
+    {
+        if(!hasSound()) return;
+
+        std::visit([&](auto& arg) 
+        {
+            using T = std::decay_t<decltype(arg)>;
+
+            if constexpr (std::is_same_v<T, sf::SoundBuffer*>) 
+            {
+                if(bufferSound.has_value())
+                    bufferSound->pause();
+            } else if constexpr(std::is_same_v<T, sf::Music*>) 
+            {
+                arg->pause();
+            }
+        }, m_audio);
     }
 }

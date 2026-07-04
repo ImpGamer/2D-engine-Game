@@ -3,6 +3,7 @@
 #include "engine/Component.hpp"
 #include "utils/Debug.hpp"
 #include "utils/Mathf.hpp"
+#include "utils/Node.hpp"
 #include "components/AudioSource.hpp"
 
 #include <unordered_map>
@@ -13,10 +14,16 @@
 namespace gmpl
 {
     Entity::Entity(eng::GameObject* g) : eng::Component(g) {}
-    void Entity::move() 
+
+    void Entity::playEffect(Sounds effect, float volume) 
     {
-        if(audioManager)
-            audioManager->playAudio(Sounds::Steps);
+        if(!audioManager) 
+        {
+            utl::Debug::warning("No audio manager set to this entity. {}", gameObject->getName());
+            return;
+        }
+
+        audioManager->playAudio(effect, volume);
     }
 
     //AudioManager implementations
@@ -40,12 +47,11 @@ namespace gmpl
                     utl::Debug::warning("{} too big size for an effect sound.", p.string());
                 }
             }
-
         }
         audioSource = gameObject->addComponent<comp::AudioSource>();
     }
 
-    void Entity::AudioManager::playAudio(Sounds typeSound)
+    void Entity::AudioManager::playAudio(Sounds typeSound, float volume)
     {
         auto it = sounds.find(typeSound);
         if (it == sounds.end() || it->second.empty())
@@ -60,6 +66,9 @@ namespace gmpl
                               : 0;
 
         audioSource->setSound(&buffers[index]);
+        audioSource->settings.setVolume(volume);
+        audioSource->settings.loop = false;
+
         audioSource->play();
     }
 }

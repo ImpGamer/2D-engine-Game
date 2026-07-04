@@ -53,15 +53,11 @@ int main() {
 
 	transitioner->onStartTransition += [pm]() {
 		pm->getGameObject()->setActive(false);
-		pm->move();
+		pm->playEffect(gmpl::Entity::Sounds::Steps);
 	};
-	roomsMG->onRoomUpdate += [pm](const utl::NodeRoom* room) 
+	roomsMG->onRoomUpdate += [pm](utl::NodeRoom* room) 
 	{
-		eng::GameObject* plObj = pm->getGameObject();
-		const auto& data = room->getData();
-
-		plObj->setActive(data.hasPlayer);
-		plObj->transform.setPosition(data.playerPosition);
+		pm->move(room);
 	};
 
 	windowManager.mainLoop();

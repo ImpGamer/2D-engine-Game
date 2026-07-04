@@ -41,7 +41,7 @@ namespace gmpl
             connectRemainingNodes();
 
             return true;
-        } 
+        }
         catch(const std::runtime_error& e)
         {
             utl::Debug::error(std::string(e.what()));

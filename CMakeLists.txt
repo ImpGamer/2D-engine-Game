@@ -21,6 +21,7 @@ add_executable(Graphics
     scripts/gameplay/EntityManager.cpp
     scripts/gameplay/player/PlayerEntity.cpp
     scripts/gameplay/rooms/RoomsConstructor.cpp
+    scripts/gameplay/PatrolEntity.cpp
 )
 
 target_include_directories(Graphics PRIVATE ${CMAKE_SOURCE_DIR}/scripts)

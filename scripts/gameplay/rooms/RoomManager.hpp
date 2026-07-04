@@ -1,7 +1,6 @@
 #pragma once
 #include "engine/Component.hpp"
 #include "utils/RoomData.hpp"
-#include "utils/Node.hpp"
 #include "engine/Event.hpp"
 
 #include <filesystem>
@@ -15,6 +14,7 @@ namespace comp
     class SpriteRenderer;
     class MouseInteractuable;
 }
+namespace utl { class NodeRoom; }
 
 namespace gmpl {
     class RoomTransitioner;
@@ -27,7 +27,7 @@ namespace gmpl {
             void transitionToRoom(const unsigned int nextRoom);
             void start() override;
 
-            eng::Event<const utl::NodeRoom*> onRoomUpdate;
+            eng::Event<utl::NodeRoom*> onRoomUpdate;
         private:
             void setBackground(const std::filesystem::path& path);
 

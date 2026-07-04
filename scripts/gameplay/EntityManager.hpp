@@ -5,9 +5,10 @@
 #include <vector>
 #include <SFML/Audio/SoundBuffer.hpp>
 #include <filesystem>
+#include "components/AudioSource.hpp"
 
 namespace eng { class GameObject; }
-namespace comp { class AudioSource; }
+namespace utl { class NodeRoom; }
 namespace gmpl 
 {
     class Entity : public eng::Component
@@ -25,7 +26,8 @@ namespace gmpl
                     AudioManager(eng::GameObject* gameObject, 
                         const SoundMap& pathSounds);
 
-                    void playAudio(Sounds typeSound);
+                    void playAudio(Sounds typeSound, float volume);
+                    comp::AudioSource::Settings& soundSettings() { return audioSource->settings; }
                 
                 private:
                     std::unordered_map<Sounds, std::vector<sf::SoundBuffer>> sounds;
@@ -33,9 +35,11 @@ namespace gmpl
             };
 
             Entity(eng::GameObject* g);
-            virtual void move();
+            virtual void move(utl::NodeRoom* room) {}
+            void playEffect(Sounds effect, float volume = 100.f);
         
         protected:
             AudioManager* audioManager = nullptr;
+            utl::NodeRoom* currentRoom = nullptr;
     };
 }

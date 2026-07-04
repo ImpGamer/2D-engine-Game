@@ -4,6 +4,7 @@
 #include "engine/Component.hpp"
 #include "gameplay/EntityManager.hpp"
 #include "components/SpriteRenderer.hpp"
+#include "utils/Node.hpp"
 
 namespace gmpl
 {
@@ -14,5 +15,14 @@ namespace gmpl
             Entity::AudioManager::SoundMap {
                 { Entity::Sounds::Steps, { "./sounds/carpet_footsteps.mp3" }}
             });
+    }
+
+    void PlayerEntity::move(utl::NodeRoom* room) 
+    {
+        currentRoom = room;
+        const auto& roomData = room->getData();
+
+        gameObject->setActive(roomData.hasPlayer);
+        gameObject->transform.setPosition(roomData.playerPosition);
     }
 }

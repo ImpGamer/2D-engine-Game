@@ -6,6 +6,7 @@
 #include <memory>
 #include <vector>
 #include <string>
+#include <unordered_map>
 
 namespace utl
 {
@@ -85,10 +86,15 @@ namespace utl
         bool isConnectedTo(NodeRoom* node) const;
         unsigned short getDesiredConnections() { return desiredConnections; }
         unsigned short getMaxConnections() { return data.maxConnections(); }
+        unsigned getDistanceTo(NodeRoom* room);
+        int getMaxDistance();
+        std::vector<NodeRoom*> getRoomsAtDistance(unsigned d);
         const std::vector<Entrance>& getFixedEntrances();
         
     private:
         unsigned short desiredConnections = 0u;
+        std::unordered_map<NodeRoom*, unsigned> distances;
+        int maxDistance = -1;
 
         std::vector<utl::Entrance> fixedEntrances;
     };
